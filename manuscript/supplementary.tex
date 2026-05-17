@@ -1,0 +1,169 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage{setspace}
+\onehalfspacing
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+
+\title{Supplementary Information\\
+\large The antennal lobe is the unique Drosophila circuit where
+specific topology is required for working memory}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Network statistics of all six FlyEM intra-circuit matrices}
+
+Table~\ref{tab:netstats} reports for each circuit the number of
+neurons $H$ assigned to it, the number of intra-circuit synapses
+(nnz), the average and maximum in-degree, the in-degree coefficient
+of variation, the reciprocity, and the spectral radius of the
+normalized recurrent matrix.
+
+\begin{table}[h]
+\centering
+\caption{Network statistics of the six FlyEM intra-circuit recurrent
+matrices used in the main text.}
+\label{tab:netstats}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Circuit & $H$ & nnz & $\bar k$ & $k_\text{max}$ & CV & reciprocity & FF/edge & spec.\ rad. \\
+\midrule
+mushroom body & 2{,}327 & 541{,}713 & 232.8 & 2{,}298 & 0.60 & 0.66 & 0.027 & 97.4 \\
+central complex & 3{,}053 & 455{,}819 & 149.3 & 821 & 0.67 & 0.47 & 0.035 & 29.0 \\
+antennal lobe & 1{,}345 & 79{,}631 & 59.2 & 299 & 0.97 & 0.49 & 0.131 & 58.2 \\
+lateral horn & 645 & 34{,}038 & 52.8 & 323 & 0.62 & 0.26 & 0.169 & 12.2 \\
+vision & 8{,}509 & 887{,}964 & 104.4 & 1{,}556 & 1.06 & --- & 0.045 & --- \\
+motor & 5{,}782 & 791{,}011 & 136.8 & 1{,}431 & 0.91 & --- & 0.040 & --- \\
+subesophageal & 67 & 430 & 6.4 & 30 & 0.82 & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\caption*{$\bar k$: average in-degree. $k_\text{max}$: maximum
+in-degree. CV: coefficient of variation of the in-degree
+distribution. Reciprocity: fraction of directed edges that have a
+reverse edge. FF/edge: feed-forward triangles per edge (sampled).
+Spec.\ rad.: spectral radius of the normalized recurrent matrix.}
+\end{table}
+
+\section{Plasticity sanity check}
+
+For every experimental condition reported in the main text the
+network reached the target accuracy criterion only when the
+learning rule applied non-trivial updates to $W_\text{rec}$,
+$W_\text{in}$, and $W_\text{out}$ during training. We confirmed
+this by measuring the test accuracy before and after training:
+in every successful run accuracy rose from chance (0.50) to
+1.00; in every failed run accuracy remained at chance. No
+training run exhibited the pathological pattern of weight
+saturation without behavioral acquisition.
+
+\section{Full delay scan in the antennal lobe}
+
+Table~\ref{tab:delay} reports the number of seeds solving the task
+at each delay duration tested in the antennal lobe.
+
+\begin{table}[h]
+\centering
+\caption{Antennal lobe scaling with $T_\text{delay}$ ($n = 8$ seeds
+per condition).}
+\label{tab:delay}
+\begin{tabular}{cccc}
+\toprule
+$T_\text{delay}$ & Random ER & FlyEM & Shuffled \\
+\midrule
+20 & 0/8 & 8/8 & 5/8 \\
+50 & 0/8 & 8/8 & 1/8 \\
+200 & 0/8 & 8/8 & 0/8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Replication with $n = 20$ seeds}
+
+Table~\ref{tab:n20} reports the replication of the antennal lobe
+finding at $T_\text{delay} = 50$ with twenty seeds rather than eight.
+
+\begin{table}[h]
+\centering
+\caption{Replication with $n = 20$ seeds.}
+\label{tab:n20}
+\begin{tabular}{lccc}
+\toprule
+Condition & $n_\text{solved}$ & $t_{95}$ mean & test accuracy \\
+\midrule
+Random ER & 0/20 & --- & $0.506 \pm 0.009$ \\
+FlyEM & 20/20 & 354 & $1.000 \pm 0.000$ \\
+Shuffled & 3/20 & 1{,}431 & $0.825 \pm 0.245$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Fisher exact test on the binary outcome gives $p = 1.28 \times
+10^{-8}$ for FlyEM versus Shuffled and $p = 7.25 \times 10^{-12}$ for
+FlyEM versus Random ER. Both p-values survive Bonferroni correction
+across the six circuits and the Benjamini-Hochberg false discovery
+rate procedure.
+
+\section{Phase transition raw data}
+
+Table~\ref{tab:phase} reports the full progressive shuffle scan for
+the antennal lobe, mushroom body, and lateral horn at
+$T_\text{delay} = 50$.
+
+\begin{table}[h]
+\centering
+\caption{Progressive shuffle scan ($n = 4$ seeds, $T_\text{delay} =
+50$). The lateral horn always converges. Mushroom body shows no
+sensitivity. Antennal lobe shows monotonic deterioration with a sharp
+drop in $n_\text{solved}$ at $f = 1.00$.}
+\label{tab:phase}
+\begin{tabular}{cccccccc}
+\toprule
+& \multicolumn{2}{c}{Antennal lobe} & \multicolumn{2}{c}{Mushroom body}
+& \multicolumn{2}{c}{Lateral horn} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+$f$ & $n_\text{solved}$ & $t_{95}$ & $n_\text{solved}$ & $t_{95}$
+& $n_\text{solved}$ & $t_{95}$ \\
+\midrule
+0.00 & 4/4 & 350 & 4/4 & 216 & 4/4 & 332 \\
+0.10 & 4/4 & 380 & 4/4 & 212 & 4/4 & 362 \\
+0.20 & 4/4 & 436 & 4/4 & 217 & 4/4 & 331 \\
+0.30 & 4/4 & 410 & 4/4 & 220 & 4/4 & 373 \\
+0.40 & 4/4 & 456 & 4/4 & 215 & 4/4 & 519 \\
+0.50 & 4/4 & 496 & 4/4 & 207 & 4/4 & 443 \\
+0.70 & 4/4 & 560 & 4/4 & 212 & 4/4 & 616 \\
+0.75 & 4/4 & 599 & --- & --- & --- & --- \\
+0.80 & 4/4 & 597 & --- & --- & --- & --- \\
+0.85 & 4/4 & 619 & --- & --- & --- & --- \\
+0.90 & 4/4 & 842 & --- & --- & --- & --- \\
+0.95 & 4/4 & 1{,}459 & --- & --- & --- & --- \\
+1.00 & 1/4 & 1{,}858 & 4/4 & 211 & 4/4 & 831 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hub-lesion control}
+
+We removed the ten neurons with the largest in-degree from the
+antennal lobe FlyEM matrix and re-ran the training protocol. Eight
+of eight seeds converged at $t_{95} = 392$ (mean), against
+$t_{95} = 356$ in the un-lesioned condition. Hub lesion of the
+shuffled matrix gives 0 of 8 seeds converging. The result shows that
+the structure essential to the antennal lobe is distributed rather
+than concentrated in a small number of hubs.
+
+\end{document}

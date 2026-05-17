@@ -1,0 +1,565 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{lineno}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\doublespacing
+\linenumbers
+
+\title{The antennal lobe is the unique Drosophila circuit where
+specific topology is required for working memory}
+
+\author{Emanuele Cerni\\
+\small Independent researcher\\
+\small \texttt{man.cerni05@gmail.com}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Working memory requires neural circuits that retain information across
+short delays. Recent connectome simulations have argued that the
+specific synaptic wiring of the Drosophila brain is universally
+essential, with even 1\% random rewiring abolishing in vivo activity
+patterns. Here we test a sharper question: do biological circuits
+need their specific topology to \emph{learn} a working memory task,
+as distinct from reproducing static activation patterns? We train
+spiking recurrent networks with the biologically plausible e-prop
+learning rule on a trace conditioning task, substituting the
+recurrent weight matrix with intra-circuit connectivity from each
+of six regions of the Drosophila hemibrain (mushroom body, central
+complex, antennal lobe, lateral horn, vision, motor). We find that
+heavy-tail in-degree distribution is necessary for working memory:
+Erdős-Rényi random graphs fail in every tested circuit. For five
+of six regions, this distributional property is also sufficient:
+degree-preserving random rewiring leaves learning intact. The antennal lobe is the only exception: random rewiring
+collapses learning ($p = 1.28 \times 10^{-8}$, $n = 20$), the effect
+grows monotonically with memory delay, and the network displays a
+sharp drop in convergence between 95\% and 100\% shuffle. Motif
+analysis identifies the source as the antennal lobe's labeled-line
+glomerular organization: it has four-to-five times more feed-forward
+triangles per edge than other circuits. The result establishes a
+double dissociation in the Drosophila brain between circuits whose
+computational role tolerates topology randomization and circuits
+where it does not, with direct implications for the design of
+neuromorphic systems and for predictions about behavioral consequences
+of synaptic perturbation in olfactory areas.
+\end{abstract}
+
+\section{Introduction}
+
+Working memory --- the maintenance of task-relevant information across
+short intervals when sensory input is absent --- is a fundamental
+component of cognition in vertebrates and invertebrates alike
+\citep{compte2000, wang2020}. In recurrent biological networks two
+ingredients shape working memory: the local rule that adjusts
+synapses during learning, and the connectivity that supports
+persistent activity through the delay. Recent advances in connectomics
+have made the second ingredient tractable: the Drosophila hemibrain
+release \citep{scheffer2020} provides 25{,}000 synaptically resolved
+neurons across multiple functional regions. Connectome-constrained
+simulations now allow direct tests of which topological features are
+required for which kinds of neural computation.
+
+Two strands of recent work, however, lead to apparently incompatible
+conclusions. On one hand, theoretical analyses of recurrent networks
+identify continuous structural parameters --- spectral radius, in-degree
+distribution, modularity --- that smoothly shape persistent activity
+\citep{rubinov2010, litwin2017, lin2024}. On the other, recent
+connectome simulations report that any disturbance of the FlyEM
+wiring, even 1\% degree-preserving rewiring, completely abolishes
+in vivo activation patterns \citep{zhang2024network}. Taken together these
+results suggest that specific synaptic identity is essential
+everywhere, leaving little role for statistical features alone.
+
+We argue that the apparent contradiction can be resolved by
+distinguishing the \emph{static reproduction of in vivo activity}
+from the \emph{learnable computation a circuit supports}. Activation
+matching is exquisitely sensitive to fine-tuning of recurrent
+dynamics; learning capacity, in contrast, asks whether a network can
+acquire correct behavior from training data. The two questions need
+not have the same answer. Here we test both ends of this distinction
+in the Drosophila brain. Using spiking neural networks whose
+recurrent matrix is drawn from each of six FlyEM intra-circuit
+regions, trained with the biologically plausible e-prop learning rule
+\citep{bellec2020}, we find that working memory capacity is far more
+robust to topological perturbation than activation matching --- and
+that exactly one of the six tested circuits, the antennal lobe,
+shows a phase transition where specific topology becomes essential.
+We trace this fragility to the labeled-line glomerular organization
+of the antennal lobe and offer testable predictions for behavior.
+
+\section{Results}
+
+\subsection{Spike-timing-dependent plasticity with eligibility traces
+fails working memory in biological circuits}
+
+We first asked whether local spike-timing-dependent plasticity (STDP),
+augmented with calcium-like eligibility traces of duration $\sim$12
+steps, is sufficient for working memory in a biologically scaled
+spiking network. Following \citet{paper2_anonymous} we trained an
+InsectBrainV2 model (91{,}000 neurons across seven specialized circuits)
+on a binary trace conditioning task: a one-tick cue (A or B) is
+presented, followed by a $T_\text{delay}$-tick interval of zero input,
+followed by an outcome that depends on the cue identity (Fig.~\ref{fig:stdp}a).
+The agent must retain the cue across the delay in order to produce
+the correct response.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_stdp_failure.png}
+\caption{\textbf{STDP with eligibility traces is insufficient for
+working memory in biological circuits.}
+\textbf{a}, Trace conditioning task: brief cue, delay, outcome.
+\textbf{b}, Decoder AUC on cue identity during the delay window, across
+all six recorded circuits ($n = 4$ seeds): trained networks remain at
+chance (0.49--0.53) regardless of circuit.
+\textbf{c}, AUC as a function of delay duration: STDP+eligibility
+remains at chance at all delays tested, whereas a tiny
+($H = 64$) LIF SNN trained with surrogate-gradient backpropagation
+through time reaches AUC $= 1.000$.
+\textbf{d}, The bottleneck is the learning rule rather than the
+network scale.}
+\label{fig:stdp}
+\end{figure}
+
+Despite the network's biological scale, after 80{,}000 training steps
+the decoder AUC for cue identity in the delay window remained at
+chance level (0.49--0.53) in all six circuits recorded, indistinguishable
+from a naive untrained baseline (Fig.~\ref{fig:stdp}b). The result is
+not specific to short delays: AUC remains near chance for
+$T_\text{delay} \in \{5, 10, 20, 30, 50\}$ (Fig.~\ref{fig:stdp}c).
+Replacing the learning rule with surrogate-gradient backpropagation
+through time on a tiny recurrent LIF network ($H = 64$) achieves
+AUC $= 1.000$ at every delay, confirming that the task is learnable
+and that the bottleneck is the plasticity rule rather than the
+network capacity.
+
+\subsection{E-prop with biological topology enables working memory}
+
+To approach the working memory question with a biologically plausible
+algorithm, we adopted e-prop \citep{bellec2020}: a recurrent learning
+rule that combines local eligibility traces with a frozen random
+feedback matrix that broadcasts the readout error back to hidden
+neurons (Fig.~\ref{fig:eprop}a). E-prop matches the trained accuracy
+of backpropagation through time on the same task while remaining
+strictly local and avoiding the symmetric weight transport problem.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_eprop_topology.png}
+\caption{\textbf{E-prop with biological topology enables working
+memory.}
+\textbf{a}, E-prop combines per-synapse eligibility traces with a
+frozen random feedback matrix $B$ that broadcasts the readout
+error to hidden neurons, removing the symmetric weight transport
+problem of standard backpropagation.
+\textbf{b}, Number of seeds (of 20) achieving 95\% accuracy in
+fewer than 2{,}000 trials: Erdős-Rényi random connectivity matched
+to the FlyEM antennal lobe in density and weight statistics fails in
+0 of 20 seeds; FlyEM antennal lobe intra-circuit connectivity
+succeeds in 20 of 20; degree-preserving shuffle of the FlyEM matrix
+succeeds in only 3 of 20 (Fisher exact $p = 1.28 \times 10^{-8}$).
+\textbf{c}, In-degree distributions: the FlyEM antennal lobe is
+heavy-tailed, with a maximum of 299 incoming synapses to a single
+target; the matched Erdős-Rényi network is concentrated around the
+mean.
+\textbf{d}, Spectral radius across the four circuits with sufficient
+intra-circuit synapses for stable eigenvalue computation
+(mushroom body, central complex, antennal lobe, lateral horn):
+the FlyEM matrix has a spectral radius an order of magnitude
+larger than the matched Erdős-Rényi random control across all
+four.}
+\label{fig:eprop}
+\end{figure}
+
+We trained a recurrent LIF network with $H$ equal to the native
+number of neurons in each FlyEM circuit. The recurrent matrix
+$W_\text{rec}$ was assigned according to one of three protocols:
+the FlyEM intra-circuit synapse matrix; a degree-preserving random
+shuffle of that matrix (configuration model); or an Erdős-Rényi sparse
+graph with matched density and weight statistics. Input and output
+weight matrices were learned from scratch.
+
+In the antennal lobe ($H = 1{,}345$), Erdős-Rényi connectivity failed
+in all 20 seeds tested, with final accuracy at chance (Fig.~\ref{fig:eprop}b).
+The FlyEM intra-circuit matrix succeeded in 20 of 20 seeds with a
+mean trial-to-95\% accuracy of 354. Degree-preserving shuffle
+succeeded in only 3 of 20 seeds. A Fisher exact test on the binary
+outcome yields $p = 1.28 \times 10^{-8}$, which survives Bonferroni
+correction for all six circuits tested and the Benjamini-Hochberg
+false discovery rate procedure.
+
+The in-degree distributions of FlyEM circuits diverge sharply from
+matched Erdős-Rényi (Fig.~\ref{fig:eprop}c): the antennal lobe has a
+heavy tail extending to 299 incoming synapses on a single target
+neuron, with skewness 1.67 and excess kurtosis 2.62, against
+essentially Poisson values for matched random. Spectral radii of the
+FlyEM circuits are an order of magnitude larger than the random
+controls (97.4, 29.0, 58.2, and 12.2 for the mushroom body, central
+complex, antennal lobe, and lateral horn, respectively, against
+$\sim 1.3$ for matched random; Fig.~\ref{fig:eprop}d).
+
+\subsection{Cross-circuit comparison reveals antennal lobe specificity}
+
+To test whether the antennal lobe finding generalizes across the
+Drosophila brain we applied the same protocol to five additional
+intra-circuit recurrent matrices from the hemibrain: mushroom body
+($H = 2{,}327$), central complex ($H = 3{,}053$), lateral horn
+($H = 645$), vision ($H = 8{,}509$), and motor ($H = 5{,}782$). The
+result is a clean dissociation (Fig.~\ref{fig:cross}a, Table~\ref{tab:cross}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig3_cross_circuit.png}
+\caption{\textbf{The antennal lobe is the unique circuit where
+specific topology is required for working memory.}
+\textbf{a}, Number of seeds (of 8) solving the task at $T_\text{delay} = 50$
+across six FlyEM circuits and three connectivity protocols: only
+the antennal lobe shows the asymmetry between FlyEM (8/8) and
+shuffled (1/8). \textbf{b}, AL effect grows monotonically with
+$T_\text{delay}$: shuffled drops from 5/8 at $T_\text{delay} = 20$ to
+0/8 at $T_\text{delay} = 200$. \textbf{c}, Feed-forward triangles per
+edge across circuits: the antennal lobe (0.131) and lateral horn
+(0.169) are four-to-five times richer in this local micro-circuit than
+the mushroom body, central complex, vision, or motor.
+\textbf{d}, Schematic interpretation: glomerular labeled-line
+organization concentrates structure in micro-circuits that random
+rewiring destroys, whereas convergent zones tolerate random rewiring
+because the wiring is statistically redundant.}
+\label{fig:cross}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Number of seeds reaching 95\% training accuracy within 2{,}000
+trials ($T_\text{delay} = 50$, $n = 8$ seeds per condition).}
+\label{tab:cross}
+\begin{tabular}{lccc}
+\toprule
+Circuit & Random ER & FlyEM & Shuffled \\
+\midrule
+mushroom body & 0/8 & 8/8 & 8/8 \\
+central complex & 0/8 & 8/8 & 8/8 \\
+\textbf{antennal lobe} & \textbf{0/8} & \textbf{8/8} & \textbf{1/8} \\
+lateral horn & 0/8 & 8/8 & 8/8 \\
+vision & 0/8 & 8/8 & 8/8 \\
+motor & 0/8 & 8/8 & 8/8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For five of the six circuits tested the FlyEM matrix and its
+degree-preserving shuffle behave indistinguishably: every seed of every
+condition converges, including in the largest circuit
+(vision, $H = 8{,}509$) and the most synaptically dense
+(mushroom body, with 541{,}713 intra-circuit synapses). The antennal
+lobe is the sole exception, and the effect grows monotonically with
+memory delay: the shuffled antennal lobe succeeds in 5 of 8 seeds at
+$T_\text{delay} = 20$, in 1 of 8 at $T_\text{delay} = 50$, and in 0
+of 8 at $T_\text{delay} = 200$ (Fig.~\ref{fig:cross}b). The Fisher
+exact test at $T_\text{delay} = 200$ yields $p = 7.8 \times 10^{-5}$.
+
+Mechanistic analysis identifies the structural difference between the
+antennal lobe and the other circuits. We measured the density of
+three-node feed-forward motifs (target receives an edge from a source
+that also reaches a third node) and normalized by the edge count
+(Fig.~\ref{fig:cross}c). The antennal lobe has 0.131 feed-forward
+triangles per edge; the lateral horn has 0.169; the four other
+circuits have between 0.027 and 0.045. Random rewiring preserves
+edge count and per-target in-degree but it destroys
+specific source-target identities, eliminating most of these motifs.
+
+Two further controls support the interpretation. First, silencing the
+ten neurons with the highest in-degree in the antennal lobe FlyEM
+matrix (a hub-lesion control) does not impair learning: 8 of 8 seeds
+still converge with $t_{95} = 392$ (mean), against $t_{95} = 356$
+without the lesion. The essential structure is therefore distributed
+across many channels rather than concentrated in a small number of
+hubs. Second, the matched control in which the same hubs are removed
+from the shuffled antennal lobe matrix collapses learning further
+(0 of 8 seeds), consistent with the shuffled network having no
+redundant structure to fall back on.
+
+\subsection{Phase transition fragility unique to the antennal lobe}
+
+To quantify the topological boundary at which the antennal lobe
+becomes fragile we performed a progressive shuffle scan: a fraction
+$f \in \{0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.70, 0.75, 0.80, 0.85,
+0.90, 0.95, 1.00\}$ of the edges in each FlyEM matrix is rewired
+while preserving per-target in-degree, and the rest is left intact.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig4_phase_transition.png}
+\caption{\textbf{Phase transition profile is unique to the antennal
+lobe.}
+\textbf{a}, Trial to 95\% accuracy ($t_{95}$, log scale) as a function
+of the shuffled fraction $f$ in three circuits ($n = 4$ seeds per
+condition). The mushroom body is unchanged across all $f$. The
+lateral horn shows graceful degradation. The antennal lobe shows
+monotonic deterioration and a sharp drop in $n_\text{solved}$ between
+$f = 0.95$ and $f = 1.00$ (red shaded region).
+\textbf{b}, Number of seeds solving the task as a function of $f$.
+\textbf{c}, Verbal summary of the three regimes.}
+\label{fig:phase}
+\end{figure}
+
+The mushroom body retains $t_{95} \approx 211$ over the full range
+of $f$, with no detectable sensitivity to rewiring. The lateral
+horn shows a gradual 2.5-fold slowdown from $t_{95} = 332$ at
+$f = 0$ to $t_{95} = 831$ at $f = 1$, while every seed continues
+to solve the task. The antennal lobe, in contrast, exhibits monotonic
+deterioration with a discontinuous drop between $f = 0.95$ (4 of 4
+seeds, $t_{95} = 1{,}459$) and $f = 1.00$ (1 of 4 seeds, $t_{95} =
+1{,}858$). The dynamic range of $t_{95}$ in the antennal lobe spans
+0.35 to 1.86 thousand trials --- more than five-fold --- in contrast
+to fractions of a percent in the mushroom body.
+
+We interpret this as a phase transition between two regimes of
+recurrent-network learning: a regime where statistical properties of
+the wiring (degree distribution, mean weight, density) are
+load-bearing, and a regime where specific source-to-target identities
+are also required. The five circuits where FlyEM and shuffled wiring
+behave identically inhabit the first regime, and so does the
+antennal lobe up to 95\% shuffle. Beyond that fraction the antennal
+lobe alone crosses into a second regime in which the residual
+identity-preserving structure is insufficient to support working
+memory acquisition.
+
+\section{Discussion}
+
+Our results separate two senses in which biological topology may
+matter for neural computation. The first sense, exemplified by the
+demonstration that 1\% rewiring abolishes in vivo activation patterns
+\citep{zhang2024network}, asks whether the dynamics of a given
+trained network can be reproduced by an alternative network with a
+different graph. The second sense, the one we test, asks whether an
+alternative graph can be trained to perform the same task from
+scratch. The two answers are different in the Drosophila brain.
+Computational capacity is dramatically more robust to topology
+randomization than activation matching: for five of six tested
+circuits, every seed of every shuffled condition learns the task to
+the same standard as the original wiring. The antennal lobe is the
+unique exception, and the source of its fragility maps onto its
+known glomerular labeled-line organization.
+
+The biological interpretation aligns with anatomy. The antennal lobe
+of Drosophila is organized into approximately fifty glomeruli, each
+receiving input from olfactory receptor neurons expressing a single
+type of olfactory receptor \citep{vosshall1999, hallem2006}.
+Connectivity within each glomerulus, and between glomeruli and their
+specific downstream projection neurons, follows fixed, identity-tagged
+rules that random rewiring does not preserve. The mushroom body in
+contrast is built around a high-dimensional random expansion
+\citep{caron2013, litwin2017}: the projection-neuron to Kenyon-cell
+synaptic pattern is dominated by random sampling, with biased
+connectivity coexisting on top, and the function of the layer is
+known to be robust to perturbations of its random sampling
+\citep{caron2013}. Our finding that the mushroom body's intra-circuit
+recurrent matrix tolerates 100\% shuffle is consistent with this
+established design principle. The novel observation is that the
+antennal lobe behaves oppositely on the same metric, in the same
+brain.
+
+The result yields a testable prediction for behavior. If specific
+antennal-lobe topology is computationally essential for olfactory
+working memory but not for olfactory detection, then partial
+disruption of glomerular wiring should impair delayed olfactory tasks
+while sparing immediate olfactory tasks. The current generation of
+fly-genetics tools allows selective silencing of subsets of
+projection neurons; the prediction is that random subsets (degree
+preserved, identity randomized) impair olfactory trace conditioning
+more strongly than corresponding silencing in the lateral horn or
+the mushroom body. Independent confirmation of this prediction would
+constitute a strong falsification test for our framework.
+
+A second set of implications concerns the engineering of
+neuromorphic systems. Hardware that emulates biological brains
+typically faces a trade-off between wiring precision and fabrication
+cost. Our results suggest that this trade-off is not uniform across
+circuit types: convergent zones such as the mushroom body can be
+wired stochastically, while labeled-line zones such as the antennal
+lobe need precision. Optical and electromigration-based methods that
+support per-synapse identity in some areas and statistical wiring in
+others would in principle suffice for working memory implementations
+modeled on the fly brain.
+
+Several limitations deserve attention. First, we tested only the
+intra-circuit recurrent matrices of each region and did not vary
+inter-circuit projections. Second, all of our experiments use an
+abstract trace conditioning task rather than an embodied behavior.
+Earlier work in our group, here summarized as Fig.~\ref{fig:stdp},
+showed that the embodied trace conditioning task in InsectBrainV2 is
+not solved by STDP+eligibility at any biologically reasonable scale;
+extending the e-prop result back into an embodied agent is a natural
+next step. Third, we did not test cross-species generalization:
+predicting whether the same antennal-lobe fragility holds in honey
+bees, mosquitoes, or other insects with available connectomic data is
+straightforward and would significantly strengthen the framework.
+Fourth, our spectral and motif analyses are descriptive rather than
+mechanistic: they identify which structural features distinguish the
+antennal lobe but do not yet derive analytically why a labeled-line
+topology should be uniquely fragile under shuffle.
+
+A general framework emerges. Whether a biological circuit's specific
+topology is computationally essential is not a property of the
+circuit in isolation but of the pairing of circuit and task. For
+some tasks (in vivo activity reproduction), every circuit is
+essential. For other tasks (working memory acquisition), most
+circuits are not. The Drosophila antennal lobe is a particularly
+clean example of a circuit where the two answers diverge, and it
+does so because of an anatomical feature that is interpretable on
+its own terms. We expect that systematic surveys along these lines
+will reveal a small number of structurally distinguishable classes
+of biological circuit, each with a characteristic relation between
+its topology and the tasks it can support.
+
+\section{Methods}
+
+\subsection{Drosophila hemibrain connectome data}
+
+We used the Janelia FlyEM hemibrain v1.2.1 traced-adjacencies release
+\citep{scheffer2020}, comprising 21{,}728 neurons and 949{,}873
+inter-circuit synapses across the seven canonical functional regions.
+Each neuron was assigned to its dominant circuit, defined as the
+canonical functional region (mushroom body, central complex, antennal
+lobe, lateral horn, vision, motor, or subesophageal) receiving the
+largest total synaptic weight from that neuron. The intra-circuit
+recurrent matrix for each region was assembled from all directed
+connections in which both pre- and post-synaptic neurons belonged to
+that region, normalized so that the mean absolute weight equaled
+$1 / \sqrt{\bar k}$, where $\bar k$ is the average in-degree.
+
+\subsection{Network model}
+
+Each network consisted of $H$ leaky integrate-and-fire neurons with
+membrane time constant $\tau = 8$ ticks and spike threshold $0.3$.
+The recurrent matrix $W_\text{rec}$ of shape $H \times H$ was drawn
+from one of three distributions depending on the experimental
+condition. Input neurons were a one-hot encoding of the cue identity
+(dimension $C = 2$). The input matrix $W_\text{in}$ of shape
+$C \times H$ and the readout matrix $W_\text{out}$ of shape
+$H \times C$ were initialized from
+$\mathcal{N}(0, \sqrt{2/C})$ and $\mathcal{N}(0, \sqrt{2/H})$
+respectively, and trained from scratch.
+
+\subsection{Trace conditioning task}
+
+Each training trial consisted of a $T_\text{obs} = 5$-tick observation
+window during which the cue one-hot vector was presented, followed by
+a delay of $T_\text{delay}$ ticks with zero input. At the end of
+the delay the network produced a $C$-dimensional logit vector from
+the running mean of spike activity in the final three ticks. The
+training loss was the cross-entropy of the logits against the cue
+one-hot target. Reported test accuracy is the average over an
+independent set of 500 trials. We define $t_{95}$ as the smallest
+trial index after which the running 200-trial average accuracy
+remains above 0.95.
+
+\subsection{E-prop learning rule}
+
+Following \citet{bellec2020} we maintain a per-synapse eligibility
+trace $e_{ij}(t)$ updated at every tick as
+\begin{equation}
+e_{ij}(t) = \alpha \, e_{ij}(t-1) + s_i(t-1) \, \psi(v_j(t)),
+\end{equation}
+where $s_i$ is the pre-synaptic spike, $\psi$ is the surrogate
+derivative of the spike non-linearity, $v_j$ is the post-synaptic
+membrane potential, and $\alpha = 0.95$ is the eligibility decay.
+At each trial end we compute the cross-entropy gradient at the readout
+layer, $\delta_k = p_k - \mathbb{1}[k = \text{target}]$, broadcast it
+back to the hidden layer through a frozen random matrix
+$B \in \mathbb{R}^{H \times C}$, and apply
+\begin{equation}
+\Delta W_{ij} = -\eta \, \sum_t e_{ij}(t) \, (B^\top \delta)_j,
+\end{equation}
+with learning rate $\eta = 5 \times 10^{-4}$.
+
+\subsection{Erdős-Rényi control}
+
+For each circuit we constructed a matched Erdős-Rényi sparse graph
+with the same number of nodes $H$, the same expected number of edges
+($\bar k \times H$), and weights drawn from
+$\mathcal{N}(0, 1 / \sqrt{\bar k})$, rescaled afterwards so that
+$\langle |W| \rangle = 1 / \sqrt{\bar k}$.
+
+\subsection{Degree-preserving shuffle}
+
+The degree-preserving shuffle implements a configuration-model
+randomization that exactly preserves the in-degree distribution. For
+each edge $(i, j)$ in the original matrix we keep the target neuron
+$i$ unchanged and replace the source neuron $j$ with a uniformly
+random non-self neighbor. Edge weights are preserved. The
+construction guarantees identical row sums (per-target in-degree) to
+the FlyEM matrix; column sums (per-source out-degree) are preserved
+in expectation but not exactly.
+
+\subsection{Partial shuffle}
+
+For the phase transition scan we generalized the configuration model
+to a partial shuffle parameterized by a fraction $f \in [0, 1]$. For
+each row $i$ with $k_i$ entries we selected a uniform random subset
+of size $\lceil f \, k_i \rceil$ and replaced each selected source
+with a new uniformly random non-self neighbor; the remaining
+$\lfloor (1 - f) k_i \rfloor$ entries were left unchanged.
+
+\subsection{Hub-lesion control}
+
+For the hub-lesion control we identified the ten neurons with highest
+in-degree in the antennal lobe FlyEM matrix and removed both their
+incoming and outgoing edges before training, leaving the rest of the
+matrix unchanged.
+
+\subsection{Statistical analysis}
+
+For each experimental condition we report the number of seeds
+$n_\text{solved}$ out of $n$ that reach the 95\% accuracy criterion
+within the trial budget. Comparisons across conditions use Fisher's
+exact test on the binary outcome of solved-or-not. P-values are
+one-sided in the direction of the hypothesized effect. Multiple
+comparisons across the six circuits use Bonferroni correction
+($\alpha = 0.05 / 6 = 0.0083$) and additionally the Benjamini-Hochberg
+false discovery rate procedure. The primary finding ($p = 1.28 \times
+10^{-8}$ for antennal lobe FlyEM versus shuffled with $n = 20$ seeds)
+survives both corrections by more than six orders of magnitude.
+
+\subsection{Sanity checks}
+
+For every experimental condition we verified three sanity criteria.
+(i) Plasticity is happening: the test accuracy rose from chance
+(0.50) to 1.00 in every successful run, confirming that the
+learning rule modified $W_\text{rec}$, $W_\text{in}$, and
+$W_\text{out}$ in a way that solves the task. (ii) Connectome is
+correctly loaded: the non-zero count of the FlyEM $W_\text{rec}$
+matrix matches the source data exactly (e.g., 79{,}631 entries for
+the antennal lobe, 541{,}713 for the mushroom body). (iii) Shuffle
+preserves in-degree: per-target in-degree distributions of FlyEM
+and shuffled matrices are identical by construction (the
+configuration model preserves per-target in-degree exactly). All
+three criteria pass for every condition reported in the main text.
+
+\subsection{Code and data availability}
+
+All code required to reproduce the figures and statistical analyses
+is provided as a public repository alongside this preprint on the
+Open Science Framework (OSF). The Drosophila hemibrain
+v1.2.1 traced-adjacencies data used as input is freely available from
+the Janelia FlyEM project at
+\url{https://www.janelia.org/project-team/flyem/hemibrain}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

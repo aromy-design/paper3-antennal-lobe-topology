@@ -1,0 +1,108 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+
+\begin{document}
+
+\noindent\today
+
+\bigskip
+
+\noindent Editor\\
+\emph{Nature Communications}
+
+\bigskip
+
+\noindent Dear Editor,
+
+We submit for your consideration the manuscript ``The antennal lobe
+is the unique Drosophila circuit where specific topology is required
+for working memory''. Our study uses the FlyEM Drosophila hemibrain
+connectome, combined with biologically plausible recurrent-network
+training, to ask a question that has acquired sharp contours in the
+recent connectomics literature: when is the specific synaptic wiring
+of a brain region computationally essential, and when is it not?
+
+We were motivated to write this manuscript by the apparent
+contradiction between two recent strands of work. On one hand,
+theoretical neuroscience identifies smooth structural parameters
+(spectral radius, degree distribution, modularity) that shape
+recurrent dynamics in a graded way. On the other, recent connectome
+simulations have reported that even 1\% degree-preserving rewiring
+of the Drosophila brain abolishes downstream activation patterns
+\textit{universally}, suggesting that specific identity is
+load-bearing everywhere. The two perspectives sit uneasily side by
+side, and they diverge on what we should expect of the next generation
+of connectome-constrained models.
+
+Our central result resolves this tension. We separate two distinct
+questions: whether an alternative wiring reproduces the activity of
+the original network, and whether an alternative wiring can be
+trained to support the same task from scratch. We show that the two
+answers are different in the Drosophila brain. Five of six tested
+intra-circuit recurrent matrices, including the mushroom body and
+the optic and motor regions, support working memory learning under
+100\% degree-preserving shuffle as readily as the original wiring.
+The antennal lobe is the sole exception, and the effect is sharp:
+20 of 20 seeds solve the task with the FlyEM matrix; only 3 of 20
+do so under shuffle. Fisher's exact $p$ is $1.28 \times 10^{-8}$,
+surviving Bonferroni and BH-FDR with six orders of magnitude of
+margin. The effect grows monotonically with memory delay, and a
+progressive shuffle scan reveals a discontinuous transition between
+95\% and 100\% shuffle. Motif analysis traces the source to the
+antennal lobe's labeled-line glomerular organization, which contains
+four-to-five times more feed-forward triangles per edge than other
+circuits.
+
+The manuscript makes three contributions: (1) it establishes a
+double dissociation between two senses in which biological topology
+may matter for neural computation; (2) it identifies a single
+Drosophila circuit, the antennal lobe, as the only one whose
+specific wiring is essential under our learning paradigm; and (3) it
+offers a falsifiable behavioral prediction --- random-identity
+silencing of antennal-lobe projection neurons should impair trace
+conditioning more than corresponding silencing in the lateral horn
+or mushroom body.
+
+We believe this work is appropriate for \textit{Nature Communications}
+because it bridges connectomics, computational neuroscience, and
+machine learning; it offers a principled refinement of a recently
+published high-profile result; and it points to a concrete next set
+of experiments accessible to the broader community.
+
+\subsection*{Suggested reviewers}
+
+\begin{itemize}
+\item Wolfgang Maass, Institute of Theoretical Computer Science,
+TU Graz --- original author of e-prop.
+\item Larry F.\ Abbott, Center for Theoretical Neuroscience,
+Columbia University --- recurrent network dynamics, Mushroom-body
+random sampling theory.
+\item Ashok Litwin-Kumar, Center for Theoretical Neuroscience,
+Columbia University --- olfactory circuit theory.
+\item Sophie J.\ C.\ Caron, Department of Biology, University of
+Utah --- Drosophila olfactory connectomics.
+\item Olaf Sporns, Department of Psychological and Brain Sciences,
+Indiana University --- network neuroscience.
+\end{itemize}
+
+\subsection*{Reviewers to exclude}
+
+None.
+
+\bigskip
+
+\noindent Thank you for considering our submission.
+
+\bigskip
+
+\noindent Yours sincerely,\\
+Emanuele Cerni\\
+\emph{Independent researcher}\\
+\texttt{man.cerni05@gmail.com}
+
+\end{document}
